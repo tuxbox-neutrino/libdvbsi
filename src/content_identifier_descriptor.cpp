@@ -69,6 +69,8 @@ ContentIdentifierDescriptor::ContentIdentifierDescriptor(const uint8_t * const b
 			i += crid->getLength() + 2;
 		else if (crid->getLocation() == 1)
 			i += 3;
+		else
+			break;
 
 		identifier.push_back(crid);
 	}
