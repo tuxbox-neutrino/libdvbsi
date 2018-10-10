@@ -28,7 +28,7 @@ LinkageDescriptor::LinkageDescriptor(const uint8_t * const buffer) : Descriptor(
 		memcpy(&privateDataBytes[0], &buffer[9], descriptorLength - headerLength);
 	} else {
 		uint8_t offset = 0;
-		int bytes = 0;
+
 
 		headerLength++;
 		ASSERT_MIN_DLEN(headerLength);
