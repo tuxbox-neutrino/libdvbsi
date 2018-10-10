@@ -175,16 +175,16 @@ void CaProgramMapSection::setListManagement(const uint8_t listmanagement)
 
 size_t CaProgramMapSection::writeToBuffer(uint8_t * const buffer) const
 {
-	unsigned programInfoLength = this->programInfoLength;
-	uint32_t length = this->length;
+	unsigned program_infoLength = this->programInfoLength;
+	uint32_t len = this->length;
 	size_t total = 0;
 
-	if (programInfoLength) {
-		programInfoLength++;
-		length++;
+	if (program_infoLength) {
+		program_infoLength++;
+		len++;
 	}
 
-	CaLengthField lengthField(length);
+	CaLengthField lengthField(len);
 
 	buffer[total++] = (caPmtTag >> 16) & 0xff;
 	buffer[total++] = (caPmtTag >>  8) & 0xff;
@@ -214,11 +214,11 @@ size_t CaProgramMapSection::writeToBuffer(uint8_t * const buffer) const
 ssize_t CaProgramMapSection::writeToFile(const int fd) const
 {
 	unsigned char buffer[4096];
-	size_t length;
+	size_t len;
 
-	length = writeToBuffer(buffer);
+	len = writeToBuffer(buffer);
 
-	return write(fd, buffer, length);
+	return write(fd, buffer, len);
 }
 
 const CaElementaryStreamInfoList *CaProgramMapSection::getEsInfo(void) const
