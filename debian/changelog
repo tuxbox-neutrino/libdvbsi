@@ -1,3 +1,9 @@
+libdvbsi++ (0.3.8a) unstable; urgency=low
+
+  * New casual release
+
+ -- Thilo graf <dbt@novatux.de>  Thur, 11 Oct 2017 10:10:20 +0200
+
 libdvbsi++ (0.3.8) unstable; urgency=low
 
   * New release
