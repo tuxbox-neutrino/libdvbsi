@@ -57,7 +57,7 @@ Ac3Descriptor::Ac3Descriptor(const uint8_t * const buffer) : Descriptor(buffer),
 	if (asvcFlag == 1 && i < descriptorLength + 2)
 		avsc = buffer[i++];
 
-	size_t headerLength = 1 + ac3TypeFlag + bsidFlag + mainidFlag + asvcFlag;
+	headerLength = 1 + ac3TypeFlag + bsidFlag + mainidFlag + asvcFlag;
 	if (descriptorLength > headerLength) {
 		additionalInfo.resize(descriptorLength - headerLength);
 		memcpy(&additionalInfo[0], &buffer[i], descriptorLength - headerLength);
