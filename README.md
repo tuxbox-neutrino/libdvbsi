@@ -3,6 +3,15 @@ libdvbsi++ [![License: LGPL v2.1](https://img.shields.io/badge/License-LGPL%20v2
 A free DVB SI parser library written in C++
 --------------------------------------------------------
 
+This sources are forked and synchronized with:
+
+	https://github.com/mtdcr/libdvbsi
+
+Releases with our changes you can download or clone from
+
+	https://sourceforge.net/p/tuxbox-cvs/libdvbsi++/ci/master/tree/
+	git clone https://git.code.sf.net/p/tuxbox-cvs/libdvbsi++ libdvbsi++
+
 Availability:
   You can download released versions from http://www.saftware.de/libdvbsi++/
   or clone the development repository using Git:
