@@ -14,8 +14,8 @@ name: Upstream watch
 
 on:
   schedule:
-    # Mondays 06:23 UTC
-    - cron: '23 6 * * 1'
+    # the 1st of every month, 06:23 UTC
+    - cron: '23 6 1 * *'
   workflow_dispatch:
     inputs:
       list:
