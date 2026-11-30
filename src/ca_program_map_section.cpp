@@ -196,10 +196,10 @@ size_t CaProgramMapSection::writeToBuffer(uint8_t * const buffer) const
 	buffer[total++] = (programNumber >> 8) & 0xff;
 	buffer[total++] = (programNumber >> 0) & 0xff;
 	buffer[total++] = (versionNumber << 1) | currentNextIndicator;
-	buffer[total++] = (programInfoLength >> 8) & 0xff;
-	buffer[total++] = (programInfoLength >> 0) & 0xff;
+	buffer[total++] = (program_infoLength >> 8) & 0xff;
+	buffer[total++] = (program_infoLength >> 0) & 0xff;
 
-	if (programInfoLength) {
+	if (program_infoLength) {
 		buffer[total++] = caPmtCmdId;
 		for (DescriptorConstIterator i = descriptorList.begin(); i != descriptorList.end(); ++i)
 			total += (*i)->writeToBuffer(&buffer[total]);
