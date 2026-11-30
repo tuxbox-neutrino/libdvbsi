@@ -6,10 +6,16 @@ name: Upstream watch
 # this repository's, so there is no "commits behind": each repository is
 # compared with its own recorded commit.
 #
-# Trial stage: started by hand only and without write access. The report
-# goes to the job summary.
+# What a run finds is kept in one issue: opened when a repository has moved,
+# updated while that lasts and closed once every repository is at its
+# recorded commit again. A run that could not read every repository fails
+# and never closes the issue. A manual run with a list is a trial: it shows
+# the report and leaves the issue alone.
 
 on:
+  schedule:
+    # Mondays 06:23 UTC
+    - cron: '23 6 * * 1'
   workflow_dispatch:
     inputs:
       list:
@@ -19,6 +25,9 @@ on:
 
 permissions:
   contents: read
+  issues: write
+  # for "Keep the schedule alive"
+  actions: write
 
 concurrency:
   group: upstream-watch
@@ -27,8 +36,15 @@ concurrency:
 jobs:
   watch:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
     steps:
-      - uses: actions/checkout@v4
+      # The job only reads other repositories, so this repository's
+      # credentials stay out of the git configuration.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Compare the watched repositories
         id: compare
@@ -46,6 +62,63 @@ jobs:
             cat report.md
           } >> "$GITHUB_STEP_SUMMARY"
           cat report.md
+
+      - name: Open, update or close the tracking issue
+        if: github.event_name == 'schedule' || inputs.list == ''
+        env:
+          RESULT: ${{ steps.compare.outputs.result }}
+          CHANGED: ${{ steps.compare.outputs.changed }}
+          REWRITTEN: ${{ steps.compare.outputs.rewritten }}
+          LABEL: upstream-watch
+        run: |
+          # The report starts with this marker; it tells the tracking issue
+          # from any other issue that carries the label.
+          marker='<!-- upstream-watch -->'
+          existing=$(gh issue list --state open --label "$LABEL" --limit 100 \
+            --json number,body \
+            --jq "[.[] | select(.body | startswith(\"$marker\"))][0].number // empty")
+
+          case "$RESULT" in
+          clean)
+            if [ -n "$existing" ]; then
+              gh issue comment "$existing" \
+                --body "Every watched repository is at its recorded commit again."
+              gh issue close "$existing"
+            else
+              echo "Nothing to report and no open issue."
+            fi
+            ;;
+          unreachable)
+            # Nothing new, but not everything could be read. An open issue
+            # stays as it is: what it lists was not looked at again. The
+            # last step makes the run fail.
+            echo "Not every repository could be read; the issue is left alone."
+            ;;
+          report)
+            title="Upstream watch: $((CHANGED + REWRITTEN)) of the watched repositories moved"
+            if [ -n "$existing" ]; then
+              gh issue edit "$existing" --title "$title" --body-file report.md
+            else
+              # --force: no error when the label is there already
+              gh label create "$LABEL" --force --color BFD4F2 \
+                --description "A watched repository has moved"
+              gh issue create --title "$title" --body-file report.md --label "$LABEL"
+            fi
+            ;;
+          *)
+            echo "::error::unexpected result '$RESULT'"
+            exit 1
+            ;;
+          esac
+
+      # GitHub turns schedules off in public repositories that saw no
+      # activity for 60 days. Enabling the workflow again is what keep-alive
+      # tools do against that; GitHub does not document that it resets the
+      # 60 days, so the date of the last scheduled run is the check. A manual
+      # run that is not a trial takes the step too, so it can be tried by hand.
+      - name: Keep the schedule alive
+        if: github.event_name == 'schedule' || inputs.list == ''
+        run: gh api --method PUT "repos/$GH_REPO/actions/workflows/upstream-watch.yml/enable"
 
       - name: Fail when a repository could not be read
         env:
