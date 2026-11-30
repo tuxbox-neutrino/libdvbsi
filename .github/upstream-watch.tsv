@@ -4,4 +4,5 @@
 https://github.com/oe-alliance/libdvbsi	master	f3c40ea6daa94a3bfeeee1ef9381c68629a68b81
 https://github.com/dreamlegacy/libdvbsi	master	515a1b65618324198fbeb8a5c8e3bf1caad7ffa6
 https://github.com/jack2015/libdvbsi	master	f3c40ea6daa94a3bfeeee1ef9381c68629a68b81
-https://git.code.sf.net/p/tuxbox-cvs/libdvbsi++	master	8ed28affe3427640f222cdd96a471c2c817bc55f
+# Our own second copy. After a push there, record the commit that was pushed.
+https://git.code.sf.net/p/tuxbox-cvs/libdvbsi++	master	36bb9feb1a73dfbe26a80b95299b98ff36ae9e22
