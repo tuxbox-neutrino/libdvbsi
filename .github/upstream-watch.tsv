@@ -1,0 +1,7 @@
+# Repositories that also carry libdvbsi++, with the commit that was last
+# looked through in each. Fields, separated by tabs: URL, branch, full
+# commit id. After looking through new commits, record the new head here.
+https://github.com/oe-alliance/libdvbsi	master	f3c40ea6daa94a3bfeeee1ef9381c68629a68b81
+https://github.com/dreamlegacy/libdvbsi	master	515a1b65618324198fbeb8a5c8e3bf1caad7ffa6
+https://github.com/jack2015/libdvbsi	master	f3c40ea6daa94a3bfeeee1ef9381c68629a68b81
+https://git.code.sf.net/p/tuxbox-cvs/libdvbsi++	master	8ed28affe3427640f222cdd96a471c2c817bc55f

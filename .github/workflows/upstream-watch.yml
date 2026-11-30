@@ -1,0 +1,57 @@
+name: Upstream watch
+
+# Watches the repositories listed in .github/upstream-watch.tsv, which also
+# carry libdvbsi++, and reports when one of them has moved away from the
+# commit that was last looked through. Their histories are separate from
+# this repository's, so there is no "commits behind": each repository is
+# compared with its own recorded commit.
+#
+# Trial stage: started by hand only and without write access. The report
+# goes to the job summary.
+
+on:
+  workflow_dispatch:
+    inputs:
+      list:
+        description: 'Trial: entries "URL branch commit", separated by ";", used instead of the list file'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare the watched repositories
+        id: compare
+        env:
+          WATCH_LIST: ${{ inputs.list }}
+        run: bash .github/upstream-watch.sh .github/upstream-watch.tsv report.md
+
+      - name: Show the report
+        env:
+          RESULT: ${{ steps.compare.outputs.result }}
+        run: |
+          {
+            echo "Result: \`$RESULT\`"
+            echo
+            cat report.md
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat report.md
+
+      - name: Fail when a repository could not be read
+        env:
+          UNREACHABLE: ${{ steps.compare.outputs.unreachable }}
+        run: |
+          if [ "$UNREACHABLE" -gt 0 ]; then
+            echo "::error::$UNREACHABLE of the watched repositories could not be read"
+            exit 1
+          fi
